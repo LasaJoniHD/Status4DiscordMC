@@ -5,7 +5,7 @@ plugins {
 
 version = project.property('version')
 
-layout.buildDirectory = rootProject.layout.buildDirectory
+layout.buildDirectory = rootProject.layout.buildDirectory.dir('bukkit')
 
 repositories {
     mavenCentral()

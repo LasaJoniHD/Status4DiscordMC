@@ -6,10 +6,13 @@ tasks.register('build') {
     dependsOn ':bukkit:shadowJar', ':fabric:26.1.2:jar'
 }
 
-def sharedDependencies = {
-    implementation 'dev.dejvokep:boosted-yaml:1.3.7'
+def boostedYamlVersion = project.property('boosted_yaml_version')
+def jdaVersion = project.property('jda_version')
 
-    implementation("net.dv8tion:JDA:6.6.0") {
+def sharedDependencies = {
+    implementation "dev.dejvokep:boosted-yaml:${boostedYamlVersion}"
+
+    implementation("net.dv8tion:JDA:${jdaVersion}") {
         exclude module: 'opus-java'
         exclude module: 'tink'
     }
