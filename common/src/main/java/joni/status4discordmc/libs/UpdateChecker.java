@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import joni.status4discordmc.platform.ModLogger;
+import joni.status4discordmc.platform.Platform;
 
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -20,7 +21,6 @@ import java.util.concurrent.ForkJoinPool;
 
 /**
  * Modrinth update checker. Platform-independent: uses the {@link ModLogger}
- * from {@link joni.status4discordmc.platform.Platform}.
  */
 public class UpdateChecker {
 
@@ -50,7 +50,7 @@ public class UpdateChecker {
      * @param gameVersions   - game versions can be NULL
      */
     public UpdateChecker(String modName, String projectId, String currentVersion, List<String> loaders, List<String> gameVersions) {
-        this.logger = joni.status4discordmc.platform.Platform.get().logger();
+        this.logger = Platform.get().logger();
         this.userAgent = modName + "/" + currentVersion;
         this.projectId = projectId;
         this.currentVersion = currentVersion;

@@ -15,6 +15,17 @@ repositories {
     // for more information about repositories.
 }
 
+configurations {
+    // JDA's full runtime graph for Jar-in-Jar nesting (gson + slf4j-api come from Minecraft)
+    jdaRuntime {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = true
+        exclude module: 'gson'
+        exclude module: 'slf4j-api'
+    }
+}
+
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -23,9 +34,26 @@ dependencies {
     // Fabric API. This is technically optional, but you probably want it anyway.
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-    // Shared code (compiled into this jar via include below)
+    // Shared code (nested into this jar as Jar-in-Jar)
     implementation project(':common')
     include project(':common')
+
+    jdaRuntime("net.dv8tion:JDA:${project.jda_version}") {
+        exclude module: 'opus-java'
+        exclude module: 'tink'
+    }
+}
+
+// Loom's include does not pull transitive dependencies - nest JDA's runtime graph explicitly.
+// Each module is included by notation so Loom sees proper module components.
+// Skip the graph root (this project) and any project-local components.
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+configurations.jdaRuntime.incoming.resolutionResult.allComponents.each { component ->
+    if (!(component.id instanceof ModuleComponentIdentifier)) return
+    def mv = component.moduleVersion
+    dependencies {
+        include "${mv.group}:${mv.name}:${mv.version}"
+    }
 }
 
 processResources {

@@ -16,9 +16,6 @@ import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 
-/**
- * Platform-independent Discord bot bootstrap (JDA).
- */
 public class Discord {
 
     private ActivityStatus activityStatus;

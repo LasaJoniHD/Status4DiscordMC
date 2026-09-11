@@ -2,7 +2,8 @@ plugins {
     id 'java-library'
 }
 
-version = project.property('version')
+// Valid semver required: Loom validates this version when the jar is nested via Jar-in-Jar.
+version = project.property('version') + '.0'
 
 layout.buildDirectory = rootProject.layout.buildDirectory.dir('common')
 
@@ -30,9 +31,8 @@ dependencies {
 }
 
 processResources {
-    // Loom's Jar-in-Jar requires valid semver in the nested mod's fabric.mod.json
     filesMatching('fabric.mod.json') {
-        expand 'version': project.property('version') + '.0'
+        expand 'version': project.version
     }
 }
 

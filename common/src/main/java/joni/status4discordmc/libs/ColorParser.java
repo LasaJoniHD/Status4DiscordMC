@@ -10,9 +10,6 @@ import java.lang.reflect.Field;
  */
 public final class ColorParser {
 
-    private ColorParser() {
-    }
-
     public static Color parseColor(String value, Color fallback) {
         if (value == null) return fallback;
 

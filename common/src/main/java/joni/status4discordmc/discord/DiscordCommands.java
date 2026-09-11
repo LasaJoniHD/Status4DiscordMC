@@ -3,6 +3,7 @@ package joni.status4discordmc.discord;
 import dev.dejvokep.boostedyaml.YamlDocument;
 import joni.status4discordmc.libs.DebugLogger;
 import joni.status4discordmc.platform.Platform;
+import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
@@ -37,7 +38,9 @@ public class DiscordCommands extends ListenerAdapter {
 
         DebugLogger.log("I got mentioned!");
 
-        if (!e.getMember().hasPermission(net.dv8tion.jda.api.Permission.ADMINISTRATOR))
+        if (e.getMember() == null) return;
+
+        if (!e.getMember().hasPermission(Permission.ADMINISTRATOR))
             return;
 
         DebugLogger.log("Sender got Permission.ADMINISTRATOR");

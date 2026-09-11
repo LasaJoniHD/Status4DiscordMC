@@ -11,10 +11,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
-/**
- * Platform-independent config handling: loads config.yml from the platform's
- * config directory, using the bundled default resource as fallback.
- */
 public class ConfigManager {
 
     private final YamlDocument config;
