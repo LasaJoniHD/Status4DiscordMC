@@ -1,9 +1,10 @@
 package joni.status4discord;
 
-import joni.status4discord.config.ConfigManager;
-import joni.status4discord.discord.Discord;
-import joni.status4discord.libs.UpdateChecker;
+import joni.status4discordmc.config.ConfigManager;
+import joni.status4discordmc.discord.Discord;
+import joni.status4discordmc.libs.UpdateChecker;
 import joni.status4discord.placeholders.FabricTPS;
+import joni.status4discordmc.platform.Platform;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -12,15 +13,13 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 
 import net.minecraft.server.MinecraftServer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
 public class Status4discord implements ModInitializer {
     public static final String MOD_ID = "status4discord";
-    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static ConfigManager configManager;
     private static Discord discord;
     private static long startUp;
@@ -34,12 +33,17 @@ public class Status4discord implements ModInitializer {
 
             serverInstance = server;
 
+            // Initialize the common platform abstraction first
+            Platform.init(new FabricPlatform(server));
+
             // Config
             try {
-                configManager = new ConfigManager();
+                File configFile = FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve("config.yml").toFile();
+                configManager = new ConfigManager(configFile,
+                        Status4discord.class.getResourceAsStream("/config.yml"));
             } catch (IOException e) {
-                LOGGER.error("Failed to load/create config file! Please check if access to the file is granted!");
-                LOGGER.error("Disabling!");
+                getLogger().error("Failed to load/create config file! Please check if access to the file is granted!");
+                getLogger().error("Disabling!");
                 return;
             }
 
@@ -47,9 +51,9 @@ public class Status4discord implements ModInitializer {
 
             startDiscord();
 
-            new UpdateChecker("status4discord", getVersion(), List.of("fabric"), List.of("26.1.2"));
+            new UpdateChecker(MOD_ID, "status4discord", getVersion(), List.of("fabric"), List.of("26.1.2"));
 
-            LOGGER.info("Status4Discord initialized successfully!");
+            getLogger().info("Status4Discord initialized successfully!");
 
         });
 
@@ -68,6 +72,10 @@ public class Status4discord implements ModInitializer {
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
+
+    public static org.slf4j.Logger getLogger() {
+        return org.slf4j.LoggerFactory.getLogger(MOD_ID);
     }
 
     public static void startDiscord() {

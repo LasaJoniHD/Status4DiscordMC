@@ -1,0 +1,43 @@
+plugins {
+    id 'java-library'
+}
+
+version = project.property('version')
+
+layout.buildDirectory = rootProject.layout.buildDirectory.dir('common')
+
+java {
+    // Target the lowest of the platforms (bukkit = 17); higher platforms run this bytecode fine.
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+dependencies {
+    // Shipped by every platform (Bukkit server, Minecraft client/server) but needed at compile time.
+    compileOnly "com.google.code.gson:gson:${project.gson_version}"
+
+    // Exported to all platforms; they shade/bundle these via common.
+    api "dev.dejvokep:boosted-yaml:${project.boosted_yaml_version}"
+    api "dev.dejvokep:boosted-yaml:${project.boosted_yaml_version}"
+    api("net.dv8tion:JDA:${project.jda_version}") {
+        exclude module: 'opus-java'
+        exclude module: 'tink'
+    }
+}
+
+processResources {
+    // Loom's Jar-in-Jar requires valid semver in the nested mod's fabric.mod.json
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.property('version') + '.0'
+    }
+}
+
+jar {
+    archiveBaseName.set('Status4Discord')
+    archiveClassifier.set('common')
+    archiveVersion.set(project.version.toString())
+}

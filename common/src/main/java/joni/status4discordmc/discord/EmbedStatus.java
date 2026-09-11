@@ -2,8 +2,8 @@ package joni.status4discordmc.discord;
 
 import dev.dejvokep.boostedyaml.YamlDocument;
 import joni.status4discordmc.Placeholders;
-import joni.status4discordmc.Status4Discord;
-import joni.status4discordmc.libs.ColorTranslator;
+import joni.status4discordmc.libs.ColorParser;
+import joni.status4discordmc.platform.Platform;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
@@ -17,20 +17,17 @@ import java.util.Map;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.logging.Logger;
 
 public class EmbedStatus {
 
     private final JDA bot;
-    private final Logger logger;
     private final YamlDocument config;
     private final ScheduledExecutorService scheduler;
     private ScheduledFuture<?> task;
 
-    public EmbedStatus(JDA bot, Logger logger, ScheduledExecutorService scheduler) {
+    public EmbedStatus(JDA bot, ScheduledExecutorService scheduler) {
         this.bot = bot;
-        this.logger = logger;
-        this.config = Status4Discord.getInstance().getConfigManager().getConfig();
+        this.config = Platform.get().getConfig();
         this.scheduler = scheduler;
     }
 
@@ -41,14 +38,14 @@ public class EmbedStatus {
         String id = config.getString("embed.textChannelID");
 
         if (id == null || id.isEmpty()) {
-            logger.severe("Please provide an id for the embed channel!");
+            Platform.get().logger().error("Please provide an id for the embed channel!");
             return;
         }
 
         try {
             TextChannel textChannel = bot.getTextChannelById(id);
             if (textChannel == null) {
-                logger.severe("Please provide an id for the embed channel!");
+                Platform.get().logger().error("Please provide an id for the embed channel!");
                 return;
             }
             String mId = config.getString("embedMessageID");
@@ -58,8 +55,8 @@ public class EmbedStatus {
                 schedule(textChannel);
             }
         } catch (IllegalArgumentException e) {
-            logger.severe("IllegalArgumentException: ID is invalid!");
-            logger.severe("Check if embed is correct setup!");
+            Platform.get().logger().error("IllegalArgumentException: ID is invalid!");
+            Platform.get().logger().error("Check if embed is correct setup!");
         }
 
     }
@@ -67,7 +64,7 @@ public class EmbedStatus {
     private void schedule(TextChannel textChannel) {
         int delay = config.getInt("embed.update", 30);
         if (delay < 10) {
-            logger.severe(
+            Platform.get().logger().error(
                     "Please keep the update interval above 10s to avoid problems with Discord."
             );
             delay = 30;
@@ -93,7 +90,7 @@ public class EmbedStatus {
                         .queue(null, this::handleUpdateFailure);
 
             } catch (Exception e) {
-                logger.severe("Updating the Embed failed: " + e.getMessage());
+                Platform.get().logger().error("Updating the Embed failed: " + e.getMessage());
             }
 
         }, 1, delay, TimeUnit.SECONDS);
@@ -103,7 +100,7 @@ public class EmbedStatus {
         // 10008: Unknown Message -> the stored embed message was deleted on Discord's side
         if (failure instanceof ErrorResponseException ex && ex.getErrorCode() == 10008) {
 
-            logger.warning(
+            Platform.get().logger().warn(
                     "The status embed message no longer exists (deleted?). Posting a new one..."
             );
 
@@ -112,7 +109,7 @@ public class EmbedStatus {
                 config.save();
                 config.reload();
             } catch (IOException e) {
-                logger.severe("Failed to clear embedMessageID: " + e.getMessage());
+                Platform.get().logger().error("Failed to clear embedMessageID: " + e.getMessage());
             }
 
             TextChannel t = bot.getTextChannelById(config.getString("embed.textChannelID"));
@@ -121,12 +118,12 @@ public class EmbedStatus {
             return;
         }
 
-        logger.severe("Updating the Embed failed: " + failure.getMessage());
+        Platform.get().logger().error("Updating the Embed failed: " + failure.getMessage());
     }
 
     private void send(TextChannel textChannel) {
         if (!textChannel.canTalk()) {
-            logger.severe("Bot can't talk in specified channel!");
+            Platform.get().logger().error("Bot can't talk in specified channel!");
         }
         textChannel.sendMessageEmbeds(embed().build()).queue(msg -> {
             config.set("embedMessageID", msg.getId());
@@ -152,7 +149,7 @@ public class EmbedStatus {
 
         // Color
         try {
-            e.setColor(ColorTranslator.parseColor(
+            e.setColor(ColorParser.parseColor(
                     config.getString(path + ".color", "GREEN").toUpperCase()
                     , Color.GREEN));
         } catch (IllegalArgumentException ignored) {

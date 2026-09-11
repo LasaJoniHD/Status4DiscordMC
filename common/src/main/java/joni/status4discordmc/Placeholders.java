@@ -1,13 +1,13 @@
 package joni.status4discordmc;
 
+import dev.dejvokep.boostedyaml.YamlDocument;
 import joni.status4discordmc.placeholders.CpuMonitor;
-import me.clip.placeholderapi.PlaceholderAPI;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
+import joni.status4discordmc.platform.Platform;
 
-import java.util.Collection;
-import java.util.stream.Collectors;
-
+/**
+ * Platform-independent placeholder replacement. Server-dependent values
+ * (TPS, players, IP, uptime) come from the {@link Platform} implementation.
+ */
 public class Placeholders {
 
     private static final CpuMonitor CPU_MONITOR = new CpuMonitor();
@@ -31,9 +31,8 @@ public class Placeholders {
     }
 
     public static String set(String msg) {
-        if (Status4Discord.getInstance().getPapi()) {
-            msg = PlaceholderAPI.setPlaceholders(null, msg);
-        }
+        // Platform hook first (e.g. PlaceholderAPI on Bukkit)
+        msg = Platform.get().preProcessPlaceholders(msg);
         msg = replace(msg);
         return msg;
     }
@@ -43,22 +42,15 @@ public class Placeholders {
     }
 
     public static double getTPS(int m) {
-        if (!Status4Discord.isPaper())
-            return 0.0;
-        try {
-            return Math.round(Bukkit.getServer().getTPS()[m] * 10.0) / 10.0;
-        } catch (UnsupportedOperationException e) {
-            // Folia: getTPS() only works on region tick threads - not available globally.
-            return 0.0;
-        }
+        return Platform.get().getTPS(m);
     }
 
     public static int getOnlinePlayers() {
-        return Bukkit.getServer().getOnlinePlayers().size();
+        return Platform.get().getOnlinePlayers();
     }
 
     public static int getMaxPlayers() {
-        return Bukkit.getServer().getMaxPlayers();
+        return Platform.get().getMaxPlayers();
     }
 
     public static String getFreeMemory() {
@@ -89,21 +81,18 @@ public class Placeholders {
     }
 
     public static String listAllPlayers() {
-        Collection<? extends Player> onlinePlayers = Bukkit.getOnlinePlayers();
-        return onlinePlayers.stream()
-                .map(Player::getName)
-                .collect(Collectors.joining(", "));
+        String[] onlinePlayers = Platform.get().getPlayerNames();
+        return String.join(", ", onlinePlayers);
     }
 
-
     public static String getServerIP() {
-        String serverIP = Status4Discord.getInstance().getConfigManager().getConfig().getString("serverIP");
+        String serverIP = Platform.get().getConfig().getString("serverIP");
         if (serverIP != null && serverIP.equalsIgnoreCase("server.properties")) {
-            String bukkitIP = Bukkit.getIp();
-            if (bukkitIP.isEmpty()) {
+            String ip = Platform.get().getServerIp();
+            if (ip.isEmpty()) {
                 serverIP = "not set";
             } else {
-                serverIP = bukkitIP;
+                serverIP = ip;
             }
         }
         return serverIP;
@@ -111,9 +100,9 @@ public class Placeholders {
 
     public static String getUptime() {
         long currentTime = System.currentTimeMillis();
-        long uptimeInSeconds = (currentTime - Status4Discord.getInstance().getStartUp()) / 1000;
+        long uptimeInSeconds = (currentTime - Platform.get().getStartUpTime()) / 1000;
 
-        dev.dejvokep.boostedyaml.YamlDocument config = Status4Discord.getInstance().getConfigManager().getConfig();
+        YamlDocument config = Platform.get().getConfig();
         String secondsStr = config.getString("messages.seconds", "seconds");
         String minuteStr = config.getString("messages.minute", "minute");
         String minutesStr = config.getString("messages.minutes", "minutes");

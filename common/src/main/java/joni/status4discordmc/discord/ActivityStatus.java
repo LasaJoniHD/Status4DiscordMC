@@ -1,8 +1,8 @@
-package joni.status4discord.discord;
+package joni.status4discordmc.discord;
 
 import dev.dejvokep.boostedyaml.YamlDocument;
-import joni.status4discord.Placeholders;
-import joni.status4discord.Status4discord;
+import joni.status4discordmc.Placeholders;
+import joni.status4discordmc.platform.Platform;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.entities.Activity;
@@ -20,14 +20,14 @@ public class ActivityStatus {
 
     public ActivityStatus(JDA jda, ScheduledExecutorService scheduler) {
         this.jda = jda;
-        this.config = Status4discord.getConfigManager().getConfig();
+        this.config = Platform.get().getConfig();
         this.scheduler = scheduler;
     }
 
     public void start() {
         int delay = config.getInt("update-activity", 45);
         if (delay < 15) {
-            Status4discord.LOGGER.error(
+            Platform.get().logger().error(
                     "Please keep the update interval above 15s to avoid problems with Discord."
             );
             delay = 45;
@@ -37,7 +37,7 @@ public class ActivityStatus {
         try {
             status = OnlineStatus.valueOf(config.getString("status-activity").toUpperCase());
         } catch (IllegalArgumentException e) {
-            Status4discord.LOGGER.error("The OnlineStatus {} is invalid! Check your config!", config.getString("status-activity"));
+            Platform.get().logger().error("The OnlineStatus " + config.getString("status-activity") + " is invalid! Check your config!");
         }
 
         jda.getPresence().setStatus(status);
@@ -49,7 +49,7 @@ public class ActivityStatus {
             try {
                 activityType = ActivityType.valueOf(activity[0].toUpperCase());
             } catch (IllegalArgumentException e) {
-                Status4discord.LOGGER.error("The ActivityType {} is invalid! Check your config!", activity[0]);
+                Platform.get().logger().error("The ActivityType " + activity[0] + " is invalid! Check your config!");
             }
 
             jda.getPresence().setActivity(Activity.of(activityType, activity[1]));

@@ -1,4 +1,4 @@
-package joni.status4discord.config;
+package joni.status4discordmc.config;
 
 import dev.dejvokep.boostedyaml.YamlDocument;
 import dev.dejvokep.boostedyaml.dvs.versioning.BasicVersioning;
@@ -6,28 +6,23 @@ import dev.dejvokep.boostedyaml.settings.dumper.DumperSettings;
 import dev.dejvokep.boostedyaml.settings.general.GeneralSettings;
 import dev.dejvokep.boostedyaml.settings.loader.LoaderSettings;
 import dev.dejvokep.boostedyaml.settings.updater.UpdaterSettings;
-import joni.status4discord.Status4discord;
-import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
+/**
+ * Platform-independent config handling: loads config.yml from the platform's
+ * config directory, using the bundled default resource as fallback.
+ */
 public class ConfigManager {
-
 
     private final YamlDocument config;
 
-    public ConfigManager() throws IOException {
-        Path configDir = FabricLoader.getInstance().getConfigDir();
-        Path pluginDir = configDir.resolve(Status4discord.MOD_ID);
-        Files.createDirectories(pluginDir);
-        File configFile = pluginDir.resolve("config.yml").toFile();
+    public ConfigManager(File configFile, InputStream defaultResource) throws IOException {
         config = YamlDocument.create(
                 configFile,
-                getResource("config.yml"),
+                defaultResource,
                 GeneralSettings.builder()
                         .setUseDefaults(false)
                         .build(),
@@ -40,20 +35,6 @@ public class ConfigManager {
                         .setVersioning(new BasicVersioning("config-version"))
                         .build()
         );
-    }
-
-    public static InputStream getResource(String filename) {
-        return FabricLoader.getInstance()
-                .getModContainer(Status4discord.MOD_ID)
-                .flatMap(container -> container.findPath(filename))
-                .map(path -> {
-                    try {
-                        return Files.newInputStream(path);
-                    } catch (Exception e) {
-                        return null;
-                    }
-                })
-                .orElse(null);
     }
 
     public YamlDocument getConfig() {

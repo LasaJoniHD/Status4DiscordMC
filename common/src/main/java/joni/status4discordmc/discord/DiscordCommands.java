@@ -1,8 +1,8 @@
-package joni.status4discord.discord;
+package joni.status4discordmc.discord;
 
 import dev.dejvokep.boostedyaml.YamlDocument;
-import joni.status4discord.Status4discord;
-import joni.status4discord.libs.DebugLogger;
+import joni.status4discordmc.libs.DebugLogger;
+import joni.status4discordmc.platform.Platform;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
@@ -21,7 +21,7 @@ public class DiscordCommands extends ListenerAdapter {
 
     public DiscordCommands(Discord discord) {
         this.discord = discord;
-        this.config = Status4discord.getConfigManager().getConfig();
+        this.config = Platform.get().getConfig();
     }
 
     @Override
@@ -78,7 +78,7 @@ public class DiscordCommands extends ListenerAdapter {
                         if (failure instanceof ErrorResponseException ex && ex.getErrorCode() == 10008) {
                             DebugLogger.log("Message already deleted...");
                         } else {
-                            Status4discord.LOGGER.error("Failed to delete message: {}", failure.getMessage());
+                            Platform.get().logger().error("Failed to delete message: " + failure.getMessage());
                         }
                     });
                 });

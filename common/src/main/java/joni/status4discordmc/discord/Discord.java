@@ -2,8 +2,8 @@ package joni.status4discordmc.discord;
 
 import dev.dejvokep.boostedyaml.YamlDocument;
 import joni.status4discordmc.Placeholders;
-import joni.status4discordmc.Status4Discord;
 import joni.status4discordmc.libs.DebugLogger;
+import joni.status4discordmc.platform.Platform;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.OnlineStatus;
@@ -12,27 +12,26 @@ import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.exceptions.InvalidTokenException;
 import net.dv8tion.jda.api.interactions.commands.DefaultMemberPermissions;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.logging.Logger;
 
+/**
+ * Platform-independent Discord bot bootstrap (JDA).
+ */
 public class Discord {
 
     private ActivityStatus activityStatus;
     private Logs logs;
     private EmbedStatus embedStatus;
 
-    private final JavaPlugin plugin;
     private final YamlDocument config;
     private JDA bot;
 
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
-    public Discord(JavaPlugin plugin) {
-        this.plugin = plugin;
-        this.config = Status4Discord.getInstance().getConfigManager().getConfig();
+    public Discord() {
+        this.config = Platform.get().getConfig();
     }
 
     public void start() {
@@ -51,7 +50,7 @@ public class Discord {
         try {
             activityType = Activity.ActivityType.valueOf(activity[0].toUpperCase());
         } catch (IllegalArgumentException e) {
-            plugin.getLogger().severe("The starting ActivityType " + activity[0] + " is invalid! Check your config!");
+            Platform.get().logger().error("The starting ActivityType " + activity[0] + " is invalid! Check your config!");
         }
 
         builder.setActivity(Activity.of(activityType, activity[1]));
@@ -60,8 +59,8 @@ public class Discord {
         try {
             status = OnlineStatus.valueOf(config.getString("server-starting-status").toUpperCase());
         } catch (IllegalArgumentException e) {
-            plugin.getLogger().severe("The starting OnlineStatus " + config.getString("server-starting-status") + " " +
-                    "is invalid! Check your config!");
+            Platform.get().logger().error("The starting OnlineStatus " + config.getString("server-starting-status") +
+                    " is invalid! Check your config!");
         }
 
         builder.setStatus(status);
@@ -69,12 +68,12 @@ public class Discord {
         try {
             bot = builder.build();
         } catch (InvalidTokenException e) {
-            plugin.getLogger().severe("Invalid Token Exception: The provided token is invalid!");
-            plugin.getLogger().severe("Please setup Status4Discord and provide a valid token!");
+            Platform.get().logger().error("Invalid Token Exception: The provided token is invalid!");
+            Platform.get().logger().error("Please setup Status4Discord and provide a valid token!");
             return;
         } catch (IllegalArgumentException e) {
-            plugin.getLogger().severe("IllegalArgumentException: No Token was provided!");
-            plugin.getLogger().severe("Please setup Status4Discord and provide a token!");
+            Platform.get().logger().error("IllegalArgumentException: No Token was provided!");
+            Platform.get().logger().error("Please setup Status4Discord and provide a token!");
             return;
         }
 
@@ -83,21 +82,21 @@ public class Discord {
         try {
             bot.awaitReady();
         } catch (InterruptedException e) {
-            plugin.getLogger().severe("InterruptedException: Bot could not initialize!");
+            Platform.get().logger().error("InterruptedException: Bot could not initialize!");
             return;
         }
 
         DebugLogger.log("Bot is ready!");
 
-        plugin.getLogger().info("Logged in as " + bot.getSelfUser().getName());
+        Platform.get().logger().info("Logged in as " + bot.getSelfUser().getName());
 
         bot.addEventListener(new DiscordCommands(this));
 
         DebugLogger.log("Commands event added!");
 
         if (!isInGuilds()) {
-            plugin.getLogger().warning("The Discord bot is not on any guild! Maybe you would like to invite him:");
-            plugin.getLogger().warning(getInvitationLink());
+            Platform.get().logger().warn("The Discord bot is not on any guild! Maybe you would like to invite him:");
+            Platform.get().logger().warn(getInvitationLink());
         }
 
         // Slash Commands
@@ -121,10 +120,9 @@ public class Discord {
     }
 
     private void createModules() {
-        Logger log = plugin.getLogger();
-        logs = new Logs(bot, log);
-        activityStatus = new ActivityStatus(bot, log, scheduler);
-        embedStatus = new EmbedStatus(bot, log, scheduler);
+        logs = new Logs(bot);
+        activityStatus = new ActivityStatus(bot, scheduler);
+        embedStatus = new EmbedStatus(bot, scheduler);
     }
 
     public ActivityStatus getActivityStatus() {

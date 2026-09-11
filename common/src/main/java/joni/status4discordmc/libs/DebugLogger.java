@@ -1,6 +1,6 @@
-package joni.status4discord.libs;
+package joni.status4discordmc.libs;
 
-import joni.status4discord.Status4discord;
+import joni.status4discordmc.platform.Platform;
 
 public class DebugLogger {
 
@@ -12,7 +12,7 @@ public class DebugLogger {
 
     public static void log(String log) {
         if (debug && log != null)
-            Status4discord.LOGGER.warn(log);
+            Platform.get().logger().warn(log);
     }
 
 }

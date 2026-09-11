@@ -1,10 +1,9 @@
-package joni.status4discord.libs;
+package joni.status4discordmc.libs;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import joni.status4discord.Status4discord;
-import org.slf4j.Logger;
+import joni.status4discordmc.platform.ModLogger;
 
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -19,12 +18,16 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ForkJoinPool;
 
+/**
+ * Modrinth update checker. Platform-independent: uses the {@link ModLogger}
+ * from {@link joni.status4discordmc.platform.Platform}.
+ */
 public class UpdateChecker {
 
     private static final String API_BASE = "https://api.modrinth.com/v2/project/";
     private static final long CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000L;
 
-    private final Logger logger;
+    private final ModLogger logger;
     private final String userAgent;
     private final String projectId;
     private final String currentVersion;
@@ -40,14 +43,15 @@ public class UpdateChecker {
      * VERSION SCHEME: MAJOR.MINOR.PATCH[-PRERELEASE]
      * Examples: "1.4.0", "1.4.1-beta.2", "2.0.0-rc.1"
      *
+     * @param modName        - name used for the HTTP User-Agent
      * @param projectId      - modrinth id
      * @param currentVersion - current plugin version
      * @param loaders        - loaders can be NULL
      * @param gameVersions   - game versions can be NULL
      */
-    public UpdateChecker(String projectId, String currentVersion, List<String> loaders, List<String> gameVersions) {
-        this.logger = Status4discord.LOGGER;
-        this.userAgent = Status4discord.MOD_ID + "/" + currentVersion;
+    public UpdateChecker(String modName, String projectId, String currentVersion, List<String> loaders, List<String> gameVersions) {
+        this.logger = joni.status4discordmc.platform.Platform.get().logger();
+        this.userAgent = modName + "/" + currentVersion;
         this.projectId = projectId;
         this.currentVersion = currentVersion;
         this.loaders = loaders;
@@ -100,17 +104,17 @@ public class UpdateChecker {
         return CompletableFuture.supplyAsync(this::fetchLatest, executor)
                 .whenComplete((info, ex) -> {
                     if (ex != null) {
-                        logger.warn("Failed to check for update via Modrinth: {}", ex.getMessage());
+                        logger.warn("Failed to check for update via Modrinth: " + ex.getMessage());
                         return;
                     }
                     lastCheck = System.currentTimeMillis();
                     if (info != null) {
                         latestKnown = info;
                         if (isNewerThanCurrent(info)) {
-                            logger.info("A new version is available! Current: {} Latest: {}", currentVersion, info.versionNumber());
-                            logger.info("https://modrinth.com/plugin/{}/version/{}", projectId, info.versionNumber());
+                            logger.info("A new version is available! Current: " + currentVersion + " Latest: " + info.versionNumber());
+                            logger.info("https://modrinth.com/plugin/" + projectId + "/version/" + info.versionNumber());
                         } else {
-                            logger.info("You are on the latest version! ({})", currentVersion);
+                            logger.info("You are on the latest version! (" + currentVersion + ")");
                         }
                     }
                 });
@@ -131,7 +135,7 @@ public class UpdateChecker {
             try (InputStreamReader reader = new InputStreamReader(conn.getInputStream())) {
                 JsonArray versions = JsonParser.parseReader(reader).getAsJsonArray();
                 if (versions.isEmpty()) {
-                    logger.warn("No versions found for Modrinth project {} matching the given loaders/game versions", projectId);
+                    logger.warn("No versions found for Modrinth project " + projectId + " matching the given loaders/game versions");
                     return null;
                 }
 
@@ -144,7 +148,7 @@ public class UpdateChecker {
                 return parsed.get(0);
             }
         } catch (Exception ex) {
-            logger.warn("Modrinth update check failed: {}", ex.getMessage());
+            logger.warn("Modrinth update check failed: " + ex.getMessage());
             return null;
         }
     }

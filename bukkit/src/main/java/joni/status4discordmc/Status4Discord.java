@@ -3,10 +3,12 @@ package joni.status4discordmc;
 import joni.status4discordmc.config.ConfigManager;
 import joni.status4discordmc.discord.Discord;
 import joni.status4discordmc.libs.UpdateChecker;
+import joni.status4discordmc.platform.Platform;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
@@ -33,6 +35,9 @@ public class Status4Discord extends JavaPlugin {
     public void onEnable() {
         instance = this;
 
+        // Initialize the common platform abstraction first
+        Platform.init(new BukkitPlatform(this));
+
         try {
             Class.forName("com.destroystokyo.paper.ParticleBuilder");
             isPaper = true;
@@ -56,11 +61,13 @@ public class Status4Discord extends JavaPlugin {
 
         // Config
         try {
-            configManager = new ConfigManager(this);
+            File configFile = new File(getDataFolder(), "config.yml");
+            configManager = new ConfigManager(configFile, getResource("config.yml"));
         } catch (IOException e) {
             getLogger().severe("Failed to load/create config file! Please check if access to the file is granted!");
             getLogger().severe("Disabling plugin!");
             Bukkit.getPluginManager().disablePlugin(this);
+            return;
         }
 
 
@@ -73,7 +80,7 @@ public class Status4Discord extends JavaPlugin {
         getCommand("status4discord").setExecutor(commands);
         getCommand("status4discord").setTabCompleter(commands);
 
-        new UpdateChecker(this, "status4discord", getVersion(), List.of("paper", "spigot", "bukkit", "purpur"), null);
+        new UpdateChecker(getName(), "status4discord", getVersion(), List.of("paper", "spigot", "bukkit", "purpur"), null);
 
     }
 
@@ -84,7 +91,7 @@ public class Status4Discord extends JavaPlugin {
     }
 
     public void startDiscord() {
-        discord = new Discord(this);
+        discord = new Discord();
         discord.start();
     }
 

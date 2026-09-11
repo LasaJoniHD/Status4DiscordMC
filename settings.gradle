@@ -11,5 +11,6 @@ pluginManagement {
 
 rootProject.name = 'Status4Discord'
 
+include 'common'
 include 'bukkit'
 include 'fabric:26.1.2'

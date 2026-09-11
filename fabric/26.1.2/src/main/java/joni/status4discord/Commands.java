@@ -65,8 +65,8 @@ public class Commands {
             try {
                 Status4discord.getConfigManager().reloadConfig();
             } catch (IOException e) {
-                Status4discord.LOGGER.error("Failed to reload config file! Please check if access to the file is granted!");
-                Status4discord.LOGGER.error("Disabling Discord integration!");
+                Status4discord.getLogger().error("Failed to reload config file! Please check if access to the file is granted!");
+                Status4discord.getLogger().error("Disabling Discord integration!");
                 return;
             }
             Status4discord.startDiscord();

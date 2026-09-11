@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "status4discord-common",
+  "version": "${version}",
+  "name": "Status4Discord Common",
+  "description": "Platform-independent shared code for Status4Discord (bukkit/fabric/neoforge).",
+  "authors": [
+    "Joni"
+  ],
+  "license": "Apache-2.0",
+  "environment": "server"
+}

@@ -1,4 +1,4 @@
-package joni.status4discord.placeholders;
+package joni.status4discordmc.placeholders;
 
 import java.lang.management.ManagementFactory;
 import java.lang.management.OperatingSystemMXBean;
@@ -6,8 +6,7 @@ import java.lang.management.ThreadMXBean;
 
 /**
  * Determines the JVM process CPU usage as a percentage, relative to all
- * available CPU cores. Works equally on Spigot, Paper, and Folia because
- * only standard JVM APIs are used (no dependency on the Bukkit/Folia scheduler).
+ * available CPU cores. Platform-independent: only standard JVM APIs are used.
  *
  * <p>Data source priority for each {@link #getCPU()} call:
  * <ol>
@@ -19,12 +18,6 @@ import java.lang.management.ThreadMXBean;
  *       for JVMs that do not expose process CPU time.</li>
  * </ol>
  * </p>
- *
- * <p>Thread safety is not critical in the sense of parallel region access -
- * a global {@code synchronized} access is sufficient for display/command
- * purposes. With periodic polling (e.g. every few seconds using a scheduler),
- * {@link #getCPU()} provides reliable delta values because its internal state
- * is preserved between calls.</p>
  */
 public final class CpuMonitor {
 
