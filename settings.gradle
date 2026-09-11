@@ -9,9 +9,15 @@ pluginManagement {
     }
 }
 
+plugins {
+    // Lets Gradle auto-provision JDKs (e.g. Java 25 for the NeoForge toolchain) that are not installed locally.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 rootProject.name = 'Status4Discord'
 
 include 'common'
 include 'bukkit'
 include 'fabric:26.1.2'
 include 'fabric:26.2'
+include 'neoforge:26.1.2'
