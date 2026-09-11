@@ -44,7 +44,7 @@ public class Commands {
         );
         source.sendSuccess(
                 () -> ColorTranslator.translateColor(
-                        "&f[&9Status&f4&9Discord&f] &6Version " + Status4discord.getVersion()
+                        "&f[&9Status&f4&9Discord&f] &6Version " + Status4Discord.getVersion()
                 ),
                 false
         );
@@ -61,15 +61,15 @@ public class Commands {
         );
 
         CompletableFuture.runAsync(() -> {
-            Status4discord.getDiscord().stop();
+            Status4Discord.getDiscord().stop();
             try {
-                Status4discord.getConfigManager().reloadConfig();
+                Status4Discord.getConfigManager().reloadConfig();
             } catch (IOException e) {
-                Status4discord.getLogger().error("Failed to reload config file! Please check if access to the file is granted!");
-                Status4discord.getLogger().error("Disabling Discord integration!");
+                Status4Discord.getLogger().error("Failed to reload config file! Please check if access to the file is granted!");
+                Status4Discord.getLogger().error("Disabling Discord integration!");
                 return;
             }
-            Status4discord.startDiscord();
+            Status4Discord.startDiscord();
             source.sendSuccess(
                     () -> ColorTranslator.translateColor(
                             "&f[&9Status&f4&9Discord&f] &6Status4Discord reloaded!"), true);
@@ -81,7 +81,7 @@ public class Commands {
     private static int executeInvite(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         source.sendSuccess(() ->
-                        ColorTranslator.translateColor("&f[&9Status&f4&9Discord&f] &6" + Status4discord.getDiscord().getInvitationLink())
+                        ColorTranslator.translateColor("&f[&9Status&f4&9Discord&f] &6" + Status4Discord.getDiscord().getInvitationLink())
                 , false);
         return 1;
     }

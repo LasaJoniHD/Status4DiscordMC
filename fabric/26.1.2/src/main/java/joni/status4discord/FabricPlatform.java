@@ -1,8 +1,8 @@
 package joni.status4discord;
 
 import dev.dejvokep.boostedyaml.YamlDocument;
-import joni.status4discordmc.config.ConfigManager;
 import joni.status4discord.placeholders.FabricTPS;
+import joni.status4discordmc.config.ConfigManager;
 import joni.status4discordmc.platform.ModLogger;
 import joni.status4discordmc.platform.Platform;
 import net.fabricmc.loader.api.FabricLoader;
@@ -22,7 +22,7 @@ public class FabricPlatform implements Platform {
 
     public FabricPlatform(MinecraftServer server) {
         this.server = server;
-        Logger slf4j = Status4discord.getLogger();
+        Logger slf4j = Status4Discord.getLogger();
         this.logger = new ModLogger() {
             @Override
             public void info(String msg) {
@@ -48,13 +48,13 @@ public class FabricPlatform implements Platform {
 
     @Override
     public YamlDocument getConfig() {
-        ConfigManager cm = Status4discord.getConfigManager();
+        ConfigManager cm = Status4Discord.getConfigManager();
         return cm != null ? cm.getConfig() : null;
     }
 
     @Override
     public Path getConfigDir() {
-        return FabricLoader.getInstance().getConfigDir().resolve(Status4discord.MOD_ID);
+        return FabricLoader.getInstance().getConfigDir().resolve(Status4Discord.MOD_ID);
     }
 
     @Override
@@ -84,7 +84,7 @@ public class FabricPlatform implements Platform {
 
     @Override
     public long getStartUpTime() {
-        return Status4discord.getStartUp();
+        return Status4Discord.getStartUp();
     }
 
     @Override

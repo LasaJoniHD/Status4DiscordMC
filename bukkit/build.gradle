@@ -32,6 +32,12 @@ processResources {
     filesMatching('plugin.yml') {
         expand version: project.version
     }
+    // Ship the canonical default config from common into the plugin jar at the root,
+    // so getResource("config.yml") resolves exactly as before.
+    from(layout.projectDirectory.dir('..').dir('common').dir('src/main/resources')) {
+        include 'config.yml'
+        into '/'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

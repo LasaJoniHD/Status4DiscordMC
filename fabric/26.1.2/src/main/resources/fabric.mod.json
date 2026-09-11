@@ -16,7 +16,7 @@
   "environment": "server",
   "entrypoints": {
     "main": [
-      "joni.status4discord.Status4discord"
+      "joni.status4discord.Status4Discord"
     ]
   },
   "depends": {
