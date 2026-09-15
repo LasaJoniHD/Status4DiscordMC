@@ -24,6 +24,13 @@ configurations {
         exclude module: 'gson'
         exclude module: 'slf4j-api'
     }
+
+    // BoostedYAML for config versioning / Jar-in-Jar nesting
+    boostedYamlRuntime {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = true
+    }
 }
 
 dependencies {
@@ -38,10 +45,14 @@ dependencies {
     implementation project(':common')
     include project(':common')
 
+    implementation "dev.dejvokep:boosted-yaml:${project.boosted_yaml_version}"
+
     jdaRuntime("net.dv8tion:JDA:${project.jda_version}") {
         exclude module: 'opus-java'
         exclude module: 'tink'
     }
+
+    boostedYamlRuntime("dev.dejvokep:boosted-yaml:${project.boosted_yaml_version}")
 }
 
 // Loom's include does not pull transitive dependencies - nest JDA's runtime graph explicitly.
@@ -49,6 +60,13 @@ dependencies {
 // Skip the graph root (this project) and any project-local components.
 
 configurations.jdaRuntime.incoming.resolutionResult.allComponents.each { component ->
+    if (!(component.id instanceof ModuleComponentIdentifier)) return
+    def mv = component.moduleVersion
+    dependencies {
+        include "${mv.group}:${mv.name}:${mv.version}"
+    }
+}
+configurations.boostedYamlRuntime.incoming.resolutionResult.allComponents.each { component ->
     if (!(component.id instanceof ModuleComponentIdentifier)) return
     def mv = component.moduleVersion
     dependencies {
@@ -114,8 +132,7 @@ publishing {
     // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
     repositories {
         // Add repositories to publish to here.
-        // Notice: This block does NOT have the same function as the block in the top level.
-        // The repositories here will be used for publishing your artifact, not for
-        // retrieving dependencies.
+        // Notice: This block does NOT have the same function as the block in the subprojects section.
+        // This block is only for publishing your own artifacts, not for retrieving dependencies.
     }
 }
