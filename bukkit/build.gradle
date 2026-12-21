@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id 'com.gradleup.shadow' version '9.2.2'
+    id 'com.gradleup.shadow' version '9.6.1'
 }
 
 version = project.property('version')
@@ -21,16 +21,21 @@ repositories {
 dependencies {
     implementation project(':common')
     compileOnly 'io.papermc.paper:paper-api:1.18-R0.1-SNAPSHOT'
-    implementation "org.bstats:bstats-bukkit:3.1.0"
-    implementation 'org.jetbrains:annotations:24.1.0'
-    compileOnly("me.clip:placeholderapi:2.11.7")
+    implementation "org.bstats:bstats-bukkit:3.2.1"
+    implementation 'org.jetbrains:annotations:26.1.0'
+    compileOnly("me.clip:placeholderapi:2.12.3")
     // SLF4J provider (JUL backend) so bundled+relocated JDA logs aren't discarded
-    implementation("org.slf4j:slf4j-jdk14:2.0.19")
+    implementation("org.slf4j:slf4j-jdk14:2.0.20")
 }
 
 processResources {
+    // Resolve the version at configuration time: reading project.version while the task runs
+    // is deprecated and will fail in Gradle 10.
+    def version = project.version
+    inputs.property 'version', version
+
     filesMatching('plugin.yml') {
-        expand version: project.version
+        expand version: version
     }
     // Ship the canonical default config from common into the plugin jar at the root,
     // so getResource("config.yml") resolves exactly as before.
@@ -72,6 +77,13 @@ tasks.named('shadowJar') {
     relocate 'org.intellij', 'joni.status4discordmc.libs.intellij'
 
     mergeServiceFiles()
+
+    // ShadowJar defaults to DuplicatesStrategy.EXCLUDE, which drops duplicates before the
+    // transformers see them. Let the files handled by transformers (service files merged above,
+    // Kotlin module metadata rewritten for relocation) reach them.
+    filesMatching(['META-INF/services/**', 'META-INF/*.kotlin_module']) {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
 
     // Optional safety: clear cache if resources changed
     outputs.upToDateWhen { false }

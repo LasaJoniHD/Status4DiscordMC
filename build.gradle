@@ -3,7 +3,7 @@
 tasks.register('build') {
     group = 'build'
     description = 'Builds the project.'
-    dependsOn ':bukkit:shadowJar', ':fabric:26.1.2:build', ':fabric:26.2:build', 'fabric:26.3:build', ':neoforge:26.1.2:build'
+    dependsOn ':bukkit:shadowJar', ':fabric:26.1.2:build', ':fabric:26.2:build', ':fabric:26.3:build', ':fabric:26.4:build', ':neoforge:26.1.2:build', ':neoforge:26.4.1:build'
 }
 
 def boostedYamlVersion = project.property('boosted_yaml_version')
