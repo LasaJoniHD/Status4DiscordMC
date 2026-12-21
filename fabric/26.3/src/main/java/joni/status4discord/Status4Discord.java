@@ -49,7 +49,7 @@ public class Status4Discord implements ModInitializer {
 
             startDiscord();
 
-            new UpdateChecker(MOD_ID, "status4discord", getVersion(), List.of("fabric"), List.of("26.2"));
+            new UpdateChecker(MOD_ID, "status4discord", getVersion(), List.of("fabric"), List.of("26.3"));
 
             getLogger().info("Status4Discord initialized successfully!");
 
